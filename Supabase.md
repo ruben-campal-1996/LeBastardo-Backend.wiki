@@ -1,0 +1,27 @@
+# IMPLEMENTACIÓN DE SUPABASE
+
+Se ha decidido utilizar [Supabase](https://supabase.com) como gestor y almacenamiento de los distintos recursos del proyecto.
+
+Se creó la organización y el nombre del proyecto y apartir de aquí empezamos a acotar las funciones de la herramienta.
+
+---
+
+## Decisiones técnicas
+
+Aunque Supabase ofrece servicios como base de datos, solo vamos a utilizarla como almacenamiento de recursos / cloud, por lo tanto nos decantamos por utilizar Supabase Storage.
+
+1. Creamos **2 buckets**, uno para el almacenamiento de imagenes y otro para documentos. Los configuramos y añadimos restricciones para añadirles unas capas de control y seguridad y acto seguido obtuvimos tanto la url del proyecto como los datos pertinentes para poder implementar el servicio dentro de nuestro backend.
+
+![Supabase Buckets](/media/images/Supabase-buckets.jpg)
+
+2. `.env.example`: Implementamos las claves secretas pertinentes para implementar el servicio, se adjunta el fichero de ejemplo.
+
+![.env.example](./media/images/env.example.jpg)
+
+3. `application.properties`: Configuramos las propiedades globales del proyecto para poder llamar a estas claves y definimos los multipart de spring para la subida de archivos.
+
+**NOTA:** Como las propiedades supabase no son parte de Spring, tuvimos que definir estas propiedades en `META-INF/` para aplicar los metadatos y que no le resulten desconocidos. Se contempla utilizar @ConfigurationProperties.
+
+**¿Por que los valores multipart difieren de los especificados en los supabase buckets?**
+
+Porque trabajan en niveles diferentes. Cuando se programe el service de supabase se podrá añadir una validación especifica para que los límites sean configurables y coincidan con los de los buckets así que no genera ningun conflicto.
