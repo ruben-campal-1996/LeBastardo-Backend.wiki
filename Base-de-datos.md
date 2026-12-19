@@ -23,17 +23,17 @@
 - INGREDIENT_CATEGORIES 1 : N INGREDIENTS   
 - TABLES_STATUS 1 : N TABLES   
 - BOOKING_STATUS 1 : N BOOKING   
-- TABLES 0..1 : N ORDER   
-- ORDER_TYPE 1 : N ORDER   
-- ORDER_STATUS 1 : N ORDER   
-- ORDER 1 : N ORDER_ITEM   
+- TABLES 0..1 : N ORDERS   
+- ORDER_TYPE 1 : N ORDERS   
+- ORDER_STATUS 1 : N ORDERS   
+- ORDERS 1 : N ORDER_ITEM   
 - PRODUCT_SIZES 1 : N ORDER_ITEM   
 - ORDER_ITEM 1 : N ORDER_ITEM_INGREDIENT   
 - INGREDIENTS 1 : N ORDER_ITEM_INGREDIENT   
-- ORDER 1 : N PAYMENTS   
+- ORDERS 1 : N PAYMENTS   
 - PAYMENT_METHOD 1 : N PAYMENTS   
 - PAYMENT_STATUS 1 : N PAYMENTS   
-- ORDER 1 : N INVOICES   
+- ORDERS 1 : N INVOICES   
 
 USERS_AUTH se relaciona con USERS_ROLE a través de USERS_DETAILS: cada detalle tiene un rol y un rol puede asignarse a múltiples usuarios.
 
@@ -52,19 +52,19 @@ erDiagram
 
     TABLES_STATUS ||--o{ TABLES : clasifica
     BOOKING_STATUS ||--o{ BOOKING : clasifica
-    TABLES o|--o{ ORDER : recibe
-    ORDER_TYPE ||--o{ ORDER : clasifica
-    ORDER_STATUS ||--o{ ORDER : clasifica
+    TABLES o|--o{ ORDERS : recibe
+    ORDER_TYPE ||--o{ ORDERS : clasifica
+    ORDER_STATUS ||--o{ ORDERS : clasifica
 
-    ORDER ||--o{ ORDER_ITEM : contiene
+    ORDERS ||--o{ ORDER_ITEM : contiene
     PRODUCT_SIZES ||--o{ ORDER_ITEM : identifica
     ORDER_ITEM ||--o{ ORDER_ITEM_INGREDIENT : incluye
     INGREDIENTS ||--o{ ORDER_ITEM_INGREDIENT : identifica
 
-    ORDER ||--o{ PAYMENTS : registra
+    ORDERS ||--o{ PAYMENTS : registra
     PAYMENT_METHOD ||--o{ PAYMENTS : utiliza
     PAYMENT_STATUS ||--o{ PAYMENTS : clasifica
-    ORDER ||--o{ INVOICES : genera
+    ORDERS ||--o{ INVOICES : genera
 ```
 
 - Una reserva no está asociada a una mesa ni a un pedido. Una mesa es opcional en el esquema de pedidos; su obligatoriedad para pedidos en local depende del tipo de pedido.
@@ -92,7 +92,7 @@ erDiagram
 - id INTEGER PRIMARY KEY FK-> users_auth(id)
 - nickname VARCHAR(60) UNIQUE NOT NULL
 - avatar_url TEXT NULL
-- role_id INTEGER NOT NULL FK -> users_role(id)
+- role_id INTEGER NOT NULL FK-> users_role(id)
 - updated_at TIMESTAMP NULL
 
 ---
@@ -148,11 +148,11 @@ erDiagram
 ### BOOKING - Reservas
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 - customer_name VARCHAR(150) NOT NULL
-- customer_phone INTEGER NOT NULL
+- customer_phone VARCHAR(20) NOT NULL
 - address TEXT NOT NULL
 - diners INTEGER NOT NULL
 - note TEXT NULL
-- booking_datetime - TIMESTAMP NOT NULL
+- booking_datetime TIMESTAMP NOT NULL
 - status INTEGER NOT NULL FK->booking_status(id)
 - created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 - updated_at TIMESTAMP NULL
@@ -160,11 +160,11 @@ erDiagram
 
 ---
 
-### ORDER - Pedido
+### ORDERS - Pedido
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 - table_id INTEGER NULL FK->tables(id)
 - customer_name VARCHAR(155) NULL
-- customer_phone INTEGER NULL 
+- customer_phone VARCHAR(20) NULL 
 - address TEXT NULL
 - note TEXT NULL
 - status_id INTEGER NOT NULL FK-> order_status(id)
@@ -174,7 +174,7 @@ erDiagram
 
 ### ORDER_ITEM - Item de pedido
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
-- order_id INTEGER NOT NULL FK-> order(id)
+- order_id INTEGER NOT NULL FK-> orders(id)
 - product_size_id INTEGER NOT NULL FK-> product_sizes(id)
 - product_name VARCHAR(150) NOT NULL
 - size_name VARCHAR(20) NOT NULL
@@ -192,7 +192,7 @@ erDiagram
 
 ### ORDER_TYPE - Restaurante, a recoger, delivery
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
-- name VARCHAR(50)
+- name VARCHAR(50) NOT NULL UNIQUE
 
 ### ORDER_STATUS - Estados de Pedido
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
@@ -206,11 +206,11 @@ erDiagram
 
 ### PAYMENTS - Reintentos de pago
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
-- order_id INTEGER NOT NULL FK-> order(id)
+- order_id INTEGER NOT NULL FK-> orders(id)
 - payment_method_id INTEGER NOT NULL FK-> payment_method(id)
 - payment_status_id INTEGER NOT NULL FK-> payment_status(id)
 - amount NUMERIC(6,2) NOT NULL
-- transaction_reference TEXT NOT NULL// permitirá almacenar el identificar de la transacción proporcionado por la pasarela de pago.
+- transaction_reference TEXT NULL// permitirá almacenar el identificar de la transacción proporcionado por la pasarela de pago.
 - created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 - updated_at TIMESTAMP NULL
 
@@ -220,11 +220,11 @@ erDiagram
 
 ### INVOICES - Factura
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
-- business_name VARCHAR(100) NOT NULL UNIQUE
-- address TEXT NOT NULL UNIQUE
-- cif VARCHAR(9) NOT NULL UNIQUE
-- cp INTEGER NOT NULL UNIQUE
-- order_id INTEGER NOT NULL FK-> order(id)
-- invoice_number VARCHAR(50) NOT NULL
+- business_name VARCHAR(100) NOT NULL
+- address TEXT NOT NULL
+- cif VARCHAR(9) NOT NULL
+- cp VARCHAR(6) NOT NULL
+- order_id INTEGER NOT NULL FK-> orders(id)
+- invoice_number VARCHAR(50) NOT NULL UNIQUE
 - total_amount NUMERIC(6,2) NOT NULL
 - issued_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
