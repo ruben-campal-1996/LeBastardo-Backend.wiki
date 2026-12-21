@@ -25,14 +25,14 @@
 - BOOKING_STATUS 1 : N BOOKING   
 - TABLES 0..1 : N ORDERS   
 - ORDER_TYPE 1 : N ORDERS   
-- ORDER_STATUS 1 : N ORDERS   
+- ORDER_STATUSES 1 : N ORDERS   
 - ORDERS 1 : N ORDER_ITEM   
 - PRODUCT_SIZES 1 : N ORDER_ITEM   
 - ORDER_ITEM 1 : N ORDER_ITEM_INGREDIENT   
 - INGREDIENTS 1 : N ORDER_ITEM_INGREDIENT   
 - ORDERS 1 : N PAYMENTS   
 - PAYMENT_METHOD 1 : N PAYMENTS   
-- PAYMENT_STATUS 1 : N PAYMENTS   
+- PAYMENT_STATUSES 1 : N PAYMENTS   
 - ORDERS 1 : N INVOICES   
 
 USERS_AUTH se relaciona con USERS_ROLE a través de USERS_DETAILS: cada detalle tiene un rol y un rol puede asignarse a múltiples usuarios.
@@ -54,7 +54,7 @@ erDiagram
     BOOKING_STATUS ||--o{ BOOKING : clasifica
     TABLES o|--o{ ORDERS : recibe
     ORDER_TYPE ||--o{ ORDERS : clasifica
-    ORDER_STATUS ||--o{ ORDERS : clasifica
+    ORDER_STATUSES ||--o{ ORDERS : clasifica
 
     ORDERS ||--o{ ORDER_ITEM : contiene
     PRODUCT_SIZES ||--o{ ORDER_ITEM : identifica
@@ -63,7 +63,7 @@ erDiagram
 
     ORDERS ||--o{ PAYMENTS : registra
     PAYMENT_METHOD ||--o{ PAYMENTS : utiliza
-    PAYMENT_STATUS ||--o{ PAYMENTS : clasifica
+    PAYMENT_STATUSES ||--o{ PAYMENTS : clasifica
     ORDERS ||--o{ INVOICES : genera
 ```
 
@@ -167,7 +167,7 @@ erDiagram
 - customer_phone VARCHAR(20) NULL 
 - address TEXT NULL
 - note TEXT NULL
-- status_id INTEGER NOT NULL FK-> order_status(id)
+- status_id INTEGER NOT NULL FK-> ORDER_STATUSES(id)
 - order_type_id INTEGER NOT NULL FK->order_type(id)
 - total_amount NUMERIC(6,2)
 - created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -194,7 +194,7 @@ erDiagram
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 - name VARCHAR(50) NOT NULL UNIQUE
 
-### ORDER_STATUS - Estados de Pedido
+### ORDER_STATUSES - Estados de Pedido
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 - name VARCHAR(50) NOT NULL UNIQUE
 
@@ -208,13 +208,13 @@ erDiagram
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 - order_id INTEGER NOT NULL FK-> orders(id)
 - payment_method_id INTEGER NOT NULL FK-> payment_method(id)
-- payment_status_id INTEGER NOT NULL FK-> payment_status(id)
+- payment_status_id INTEGER NOT NULL FK-> PAYMENT_STATUSES(id)
 - amount NUMERIC(6,2) NOT NULL
 - transaction_reference TEXT NULL// permitirá almacenar el identificar de la transacción proporcionado por la pasarela de pago.
 - created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 - updated_at TIMESTAMP NULL
 
-### PAYMENT_STATUS - Estado de pago
+### PAYMENT_STATUSES - Estado de pago
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 - name VARCHAR(50) NOT NULL UNIQUE
 
@@ -222,8 +222,8 @@ erDiagram
 - id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 - business_name VARCHAR(100) NOT NULL
 - address TEXT NOT NULL
-- cif VARCHAR(9) NOT NULL
-- cp VARCHAR(6) NOT NULL
+- cif VARCHAR(20) NOT NULL
+- cp VARCHAR(10) NOT NULL
 - order_id INTEGER NOT NULL FK-> orders(id)
 - invoice_number VARCHAR(50) NOT NULL UNIQUE
 - total_amount NUMERIC(6,2) NOT NULL
