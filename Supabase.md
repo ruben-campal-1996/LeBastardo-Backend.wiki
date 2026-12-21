@@ -38,10 +38,14 @@ Aqui definimos:
     - Renombrar los ficheros existentes.
     - Sustituir ficheros existentes (valorar su permanencia/integración)
     - Descargar los ficheros existentes.
-    - Crear una URL temporal para visualizar ficheros (nos ahorramos descargarlos).
 
 - `FileUpload`: Agrupa los metadatos necesarios para subir o sustituir un fichero ya existente (bucket, ruta, tipo y contenido)
 - `StoredFile`: Representa la referencia persistible de un fichero, con esto podremos identificarlo para listar, descargar, borrar, renombrar, etc.
+
+De momento no poseemos los endpoints necesarios para conectar los servicios, así que creé un endpoint de prueba para validar la lógica inicial:
+`GET - localhost:8080/api/v1/images/url?path=Platos%2Fjammy-hendricks.jpeg` - Status 200, funcional.
+
+![Supabase Endpoint](./media/images/supabase-endpoint-prueba.jpg)
 
 ## Reglas
 - Ver imágenes es ruta pública
