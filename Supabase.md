@@ -25,3 +25,29 @@ Aunque Supabase ofrece servicios como base de datos, solo vamos a utilizarla com
 **¿Por que los valores multipart difieren de los especificados en los supabase buckets?**
 
 Porque trabajan en niveles diferentes. Cuando se programe el service de supabase se podrá añadir una validación especifica para que los límites sean configurables y coincidan con los de los buckets así que no genera ningun conflicto.
+
+## Implementación de código
+
+Después de pensar que acciones queriamos realizar en este storage, empezamos a definir la configuración inicial del mismo mediante unos ficheros globales que darán forma a las futuras funcionalidades del proyecto, situadas en `src\main\java\com\quadstacksolutions\lebastardo_food\config\supabase_config\storage`.   
+
+Aqui definimos:
+- `FileStorage`: Que operaciones queremos realizar en supabase. En este caso queremos:
+    - Visualizar los ficheros.
+    - Cargar ficheros nuevos.
+    - Borrar ficheros existentes.
+    - Renombrar los ficheros existentes.
+    - Sustituir ficheros existentes (valorar su permanencia/integración)
+    - Descargar los ficheros existentes.
+    - Crear una URL temporal para visualizar ficheros (nos ahorramos descargarlos).
+
+- `FileUpload`: Agrupa los metadatos necesarios para subir o sustituir un fichero ya existente (bucket, ruta, tipo y contenido)
+- `StoredFile`: Representa la referencia persistible de un fichero, con esto podremos identificarlo para listar, descargar, borrar, renombrar, etc.
+
+## Reglas
+- Ver imágenes es ruta pública
+- Subida, sustitución, renombrado y borrado solo para ADMIN
+
+**Pendiente:**
+- Errores: Acordar como debe responder si el archivo no existe, ruta ocupada o servicio de Supabase no disponible
+- Referencias: Decidir que ocurre al renombrar o borrar una imagen que esté asociada a un producto o categoría.
+- Validación: Definir formatos permitidos y tamaño máximo, además de comprobar el contenido recibido.
