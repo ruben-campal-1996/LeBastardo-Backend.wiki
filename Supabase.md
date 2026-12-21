@@ -43,9 +43,17 @@ Aqui definimos:
 - `StoredFile`: Representa la referencia persistible de un fichero, con esto podremos identificarlo para listar, descargar, borrar, renombrar, etc.
 
 De momento no poseemos los endpoints necesarios para conectar los servicios, así que creé un endpoint de prueba para validar la lógica inicial:
+
+- `PublicImageController`: Recibimos la ruta de una imagen y devuelve su URL pública por HTTP.
+- `PublicImageService`: Aquí conectamos el controlador con la abstracción que genera la URL.
+- `SupabasePublicImageUrls`: Es el constructor de la URL pública de Supabase a partir del proyecto, el bucket y la ruta de la imagen.
+
+
 `GET - localhost:8080/api/v1/images/url?path=Platos%2Fjammy-hendricks.jpeg` - Status 200, funcional.
 
 ![Supabase Endpoint](./media/images/supabase-endpoint-prueba.jpg)
+
+Como para el MvP el administrador no debe gestionar el resto de servicios (upload, renombrar, sustituir, borrar), quedará en standby.
 
 ## Reglas
 - Ver imágenes es ruta pública
